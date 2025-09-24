@@ -41,8 +41,8 @@ int main() {
 void addNewConsult() {
     char consultantName[100];
     char clientName[100];
-    char consultingTopic[100];
-    char consultDate[50];
+    char consultationTopic[100];
+    char consultationDate[50];
 
     printf("Enter Consultant Name: ");
     fgets(consultantName, sizeof(consultantName), stdin);
@@ -50,22 +50,35 @@ void addNewConsult() {
     printf("Enter Client Name: ");
     fgets(clientName, sizeof(clientName), stdin);
 
-    printf("Enter Consulting Topic: ");
-    fgets(consultingTopic, sizeof(consultingTopic), stdin);
+    printf("Enter consultation Topic: ");
+    fgets(consultationTopic, sizeof(consultationTopic), stdin);
 
     printf("Enter Date of Consultation (dd/mm/yyyy): ");
-    fgets(consultDate, sizeof(consultDate), stdin);
+    fgets(consultationDate, sizeof(consultationDate), stdin);
 
     consultantName[strcspn(consultantName, "\n")] = 0;
     clientName[strcspn(clientName, "\n")] = 0;
-    consultingTopic[strcspn(consultingTopic, "\n")] = 0;
-    consultDate[strcspn(consultDate, "\n")] = 0;
+    consultationTopic[strcspn(consultationTopic, "\n")] = 0;
+    consultationDate[strcspn(consultationDate, "\n")] = 0;
 
     printf("\nNew consultation added successfully!\n");
     printf("Consultant: %s\n", consultantName);
     printf("Client: %s\n", clientName);
-    printf("Topic: %s\n", consultingTopic);
-    printf("Date: %s\n", consultDate);
+    printf("Topic: %s\n", consultationTopic);
+    printf("Date: %s\n", consultationDate);
+
+    FILE *fp = fopen("consultations.csv", "a");
+    if (fp == NULL) {
+        printf("Error, Can't open file.\n");
+        return;
+    }
+
+    fprintf(fp, "\"%s\",\"%s\",\"%s\",\"%s\"\n",
+            consultantName, clientName, consultationTopic, consultationDate);
+
+    fclose(fp);
+
+    printf("\nNew consultation added successfully and saved to consultations.csv!\n");
 }
 void searchConsult() {}
 
