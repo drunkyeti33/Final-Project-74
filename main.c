@@ -1,11 +1,54 @@
 #include <stdio.h>
 #include <string.h>
+#include <conio.h>
+#include <stdlib.h>
 
 void addNewConsult();    
 void searchConsult();    
 void updateConsult();    
 void deleteConsult();
+void showList();
+void getDate(char *date) {
+    int i = 0;
+    int num;
+    char c;
 
+    printf("Enter Date of Consultation (dd/mm/yyyy)(0 to exit): ");
+
+    while (i < 10) {
+        c = getch();
+
+        //รับแค่เลข
+        if (c >= '0' && c <= '9') {
+            date[i] = c;
+            putchar(c);
+            i++;
+
+            // Insert /
+            if (i == 2 || i == 5) {
+                date[i] = '/';
+                putchar('/');
+                i++;
+            }
+        } 
+        else if (c == 8 && i > 0) {
+            if (i == 3 || i == 6) i--; 
+            i--;
+            printf("\b \b"); 
+        }
+    }
+    date[10] = '\0'; 
+
+    
+    int day = atoi(date);
+    int month = atoi(date + 3);
+    if (day < 1 || day > 31 || month < 1 || month > 12) {
+        printf("\nInvalid date. Day must be 01-31, Month 01-12.\n");
+        getDate(date); 
+    } else {
+        printf("\n");
+    }
+}
 int main() {
     int select;
 
@@ -14,8 +57,9 @@ int main() {
     printf("2 - Search Consult\n");
     printf("3 - Update Consult\n");
     printf("4 - Delete Consult\n");
+    printf("5 - Show All Consultations\n");
 
-    printf("Enter your choice (1-4): ");
+    printf("Enter your choice (1-5): ");
     scanf("%d", &select);
     while(getchar() != '\n');
 
@@ -32,6 +76,9 @@ int main() {
         case 4:
             deleteConsult();
             break;
+        case 5:
+            showList();
+            break;
         default:
             printf("Invalid.\n");
 	}
@@ -41,47 +88,163 @@ int main() {
 void addNewConsult() {
     char consultantName[100];
     char clientName[100];
-    char consultationTopic[100];
-    char consultationDate[50];
+    char cTopic[100];
+    char cDate[50];
 
-    printf("Enter Consultant Name: ");
+    printf("Enter Consultant Name(0 to exit): ");
     fgets(consultantName, sizeof(consultantName), stdin);
+    if (consultantName[0] == '0' && consultantName[1] == '\n') {
+        printf("Exitting.\n");
+        return;}
 
-    printf("Enter Client Name: ");
+    printf("Enter Client Name(0 to exit): ");
     fgets(clientName, sizeof(clientName), stdin);
+    if (clientName[0] == '0' && clientName[1] == '\n') {
+        printf("Exitting.\n");
+        return;}
 
-    printf("Enter consultation Topic: ");
-    fgets(consultationTopic, sizeof(consultationTopic), stdin);
+    printf("Enter consultation Topic(0 to exit): ");
+    fgets(cTopic, sizeof(cTopic), stdin);
+    if (cTopic[0] == '0' && cTopic[1] == '\n') {
+        printf("Exitting.\n");
+        return;}
 
-    printf("Enter Date of Consultation (dd/mm/yyyy): ");
-    fgets(consultationDate, sizeof(consultationDate), stdin);
+    getDate(cDate);
+    if (strcmp(cDate, "0") == 0) {
+        printf("Exitting.\n");
+        return;}
 
     consultantName[strcspn(consultantName, "\n")] = 0;
     clientName[strcspn(clientName, "\n")] = 0;
-    consultationTopic[strcspn(consultationTopic, "\n")] = 0;
-    consultationDate[strcspn(consultationDate, "\n")] = 0;
+    cTopic[strcspn(cTopic, "\n")] = 0;
+    cDate[strcspn(cDate, "\n")] = 0;
 
-    printf("\nNew consultation added successfully!\n");
+    printf("\nNew consultation added.\n");
     printf("Consultant: %s\n", consultantName);
     printf("Client: %s\n", clientName);
-    printf("Topic: %s\n", consultationTopic);
-    printf("Date: %s\n", consultationDate);
+    printf("Topic: %s\n", cTopic);
+    printf("Date: %s\n", cDate);
 
     FILE *fp = fopen("consultations.csv", "a");
     if (fp == NULL) {
-        printf("Error, Can't open file.\n");
+        printf("Error, cant open file.\n");
         return;
     }
 
     fprintf(fp, "\"%s\",\"%s\",\"%s\",\"%s\"\n",
-            consultantName, clientName, consultationTopic, consultationDate);
+            consultantName, clientName, cTopic, cDate);
 
     fclose(fp);
 
-    printf("\nNew consultation added successfully and saved to consultations.csv!\n");
+    printf("\nNew consultation added successfully and saved to consultations.csv.\n");
 }
-void searchConsult() {}
+
+void toUpperCase(char *str) {
+    for (int i = 0; str[i]; i++) {
+        if (str[i] >= 'a' && str[i] <= 'z')
+            str[i] -= 32;
+    }
+}
+
+void searchConsult() {
+    FILE *fp = fopen("consultations.csv", "r");
+    if (fp == NULL) {
+        printf("No consultations found (consultations.csv not created yet).\n");
+        return;
+    }
+
+    char keyword[100];
+    printf("Enter keyword to search (or 0 to exit): ");
+    fgets(keyword, sizeof(keyword), stdin);
+    keyword[strcspn(keyword, "\n")] = 0;
+
+    if (strcmp(keyword, "0") == 0) {
+        printf("Exitting.\n");
+        fclose(fp);
+        return;
+    }
+
+    if (strlen(keyword) == 0) {
+        printf("Keyword cant be empty.\n");
+        fclose(fp);
+        return;
+    }
+
+    toUpperCase(keyword);
+
+    char line[512];
+    int count = 0, found = 0;
+
+    printf("\n====================== SEARCH RESULTS ======================\n");
+    printf("| %-4s | %-15s | %-15s | %-15s | %-10s |\n", "No.", "Consultant", "Client", "Topic", "Date");
+    printf("--------------------------------------------------------------------------\n");
+
+    while (fgets(line, sizeof(line), fp)) {
+        char consultant[100], client[100], topic[100], date[50];
+
+        if (sscanf(line, "\"%99[^\"]\",\"%99[^\"]\",\"%99[^\"]\",\"%49[^\"]\"",
+                   consultant, client, topic, date) == 4) {
+
+            char tempConsult[100], tempClient[100], tempTopic[100], tempDate[50];
+            strcpy(tempConsult, consultant);
+            strcpy(tempClient, client);
+            strcpy(tempTopic, topic);
+            strcpy(tempDate, date);
+
+            toUpperCase(tempConsult);
+            toUpperCase(tempClient);
+            toUpperCase(tempTopic);
+            toUpperCase(tempDate);
+
+            if (strstr(tempConsult, keyword) || strstr(tempClient, keyword) ||
+                strstr(tempTopic, keyword) || strstr(tempDate, keyword)) {
+
+                printf("| %-4d | %-15s | %-15s | %-15s | %-10s |\n",
+                       ++count, consultant, client, topic, date);
+                found = 1;
+            }
+        }
+    }
+
+    if (!found) {
+        printf("| %-68s |\n", "No match found.");
+    }
+
+    printf("==========================================================================\n");
+    fclose(fp);
+}
 
 void updateConsult() {}
 
 void deleteConsult() {}
+
+void showList() {
+    FILE *fp = fopen("consultations.csv", "r");
+    if (fp == NULL) {
+        printf("No consultations found (consultations.csv not created yet).\n");
+        return;
+    }
+
+    char line[512];
+    int count = 0;
+
+    printf("\n===================== CONSULTATION LIST =====================\n");
+    printf("| %-4s | %-15s | %-15s | %-15s | %-10s |\n", "No.", "Consultant", "Client", "Topic", "Date");
+    printf("--------------------------------------------------------------------------\n");
+
+    while (fgets(line, sizeof(line), fp)) {
+        char consultant[100], client[100], topic[100], date[50];
+        if (sscanf(line, "\"%99[^\"]\",\"%99[^\"]\",\"%99[^\"]\",\"%49[^\"]\"",
+                   consultant, client, topic, date) == 4) {
+            printf("| %-4d | %-15s | %-15s | %-15s | %-10s |\n",
+                   ++count, consultant, client, topic, date);
+        }
+    }
+
+    if (count == 0) {
+        printf("| %-68s |\n", "No consultations recorded yet.");
+    }
+
+    printf("==========================================================================\n");
+    fclose(fp);
+}
