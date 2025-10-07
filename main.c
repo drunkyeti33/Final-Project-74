@@ -94,24 +94,24 @@ void addNewConsult() {
     printf("Enter Consultant Name(0 to exit): ");
     fgets(consultantName, sizeof(consultantName), stdin);
     if (consultantName[0] == '0' && consultantName[1] == '\n') {
-        printf("Exitting.\n");
+        printf("Exiting.\n");
         return;}
 
     printf("Enter Client Name(0 to exit): ");
     fgets(clientName, sizeof(clientName), stdin);
     if (clientName[0] == '0' && clientName[1] == '\n') {
-        printf("Exitting.\n");
+        printf("Exiting.\n");
         return;}
 
     printf("Enter consultation Topic(0 to exit): ");
     fgets(cTopic, sizeof(cTopic), stdin);
     if (cTopic[0] == '0' && cTopic[1] == '\n') {
-        printf("Exitting.\n");
+        printf("Exiting.\n");
         return;}
 
     getDate(cDate);
     if (strcmp(cDate, "0") == 0) {
-        printf("Exitting.\n");
+        printf("Exiting.\n");
         return;}
 
     consultantName[strcspn(consultantName, "\n")] = 0;
@@ -159,7 +159,7 @@ void searchConsult() {
     keyword[strcspn(keyword, "\n")] = 0;
 
     if (strcmp(keyword, "0") == 0) {
-        printf("Exitting.\n");
+        printf("Exiting.\n");
         fclose(fp);
         return;
     }
@@ -214,9 +214,294 @@ void searchConsult() {
     fclose(fp);
 }
 
-void updateConsult() {}
+void updateConsult() {
+    FILE *fp = fopen("consultations.csv", "r");
+    if (fp == NULL) {
+        printf("No consultations found (consultations.csv not created yet).\n");
+        return;
+    }
 
-void deleteConsult() {}
+    char keyword[100];
+    printf("Enter keyword to search (or 0 to exit): ");
+    fgets(keyword, sizeof(keyword), stdin);
+    keyword[strcspn(keyword, "\n")] = 0;
+
+    if (strcmp(keyword, "0") == 0) {
+        printf("Exiting.\n");
+        fclose(fp);
+        return;
+    }
+
+    if (strlen(keyword) == 0) {
+        printf("Keyword cant be empty.\n");
+        fclose(fp);
+        return;
+    }
+
+    toUpperCase(keyword);
+
+    char line[512];
+    char allLines[500][512];
+    int total = 0;
+    int count = 0;
+    int foundIndexes[500];
+    char consultant[100], client[100], topic[100], date[50];
+
+    while (fgets(allLines[total], sizeof(allLines[total]), fp)) {
+        total++;
+    }
+    fclose(fp);
+
+    printf("\n====================== SEARCH RESULTS ======================\n");
+    printf("| %-4s | %-15s | %-15s | %-15s | %-10s |\n", 
+           "No.", "Consultant", "Client", "Topic", "Date");
+    printf("--------------------------------------------------------------------------\n");
+
+    for (int i = 0; i < total; i++) {
+        if (sscanf(allLines[i], "\"%99[^\"]\",\"%99[^\"]\",\"%99[^\"]\",\"%49[^\"]\"", 
+                   consultant, client, topic, date) == 4) {
+
+            char tempConsult[100], tempClient[100], tempTopic[100], tempDate[50];
+            strcpy(tempConsult, consultant);
+            strcpy(tempClient, client);
+            strcpy(tempTopic, topic);
+            strcpy(tempDate, date);
+
+            toUpperCase(tempConsult);
+            toUpperCase(tempClient);
+            toUpperCase(tempTopic);
+            toUpperCase(tempDate);
+
+            if (strstr(tempConsult, keyword) || strstr(tempClient, keyword) ||
+                strstr(tempTopic, keyword) || strstr(tempDate, keyword)) {
+
+                printf("| %-4d | %-15s | %-15s | %-15s | %-10s |\n", 
+                       ++count, consultant, client, topic, date);
+                foundIndexes[count - 1] = i;
+            }
+        }
+    }
+
+    if (count == 0) {
+        printf("| %-68s |\n", "No match found.");
+        printf("==========================================================================\n");
+        return;
+    }
+
+    printf("==========================================================================\n");
+
+    int choice;
+    printf("\nEnter the record you want to edit (0 to cancel): ");
+    scanf("%d", &choice);
+    while (getchar() != '\n');
+
+    if (choice == 0) {
+        printf("Edit cancelled.\n");
+        return;
+    }
+
+    if (choice < 1 || choice > count) {
+        printf("Invalid record.\n");
+        return;
+    }
+
+    int index = foundIndexes[choice - 1];
+    sscanf(allLines[index], "\"%99[^\"]\",\"%99[^\"]\",\"%99[^\"]\",\"%49[^\"]\"", 
+           consultant, client, topic, date);
+
+    printf("\nEditing record #%d:\n", choice);
+    printf("Consultant: %s\nClient: %s\nTopic: %s\nDate: %s\n", consultant, client, topic, date);
+
+    printf("\nต้องการแก้ส่วนไหนบ้าง\n");
+    printf("1 - Consultant Name\n");
+    printf("2 - Client Name\n");
+    printf("3 - Topic\n");
+    printf("4 - Date\n");
+    printf("ใส่เลขของส่วนที่ต้องการแก้ (เช่น 1 3 4) or 0 to cancel: ");
+
+    char editChoice[50];
+    fgets(editChoice, sizeof(editChoice), stdin);
+    editChoice[strcspn(editChoice, "\n")] = 0;
+
+    if (strcmp(editChoice, "0") == 0) {
+        printf("Edit cancelled.\n");
+        return;
+    }
+
+    char newConsultant[100], newClient[100], newTopic[100], newDate[50];
+    strcpy(newConsultant, consultant);
+    strcpy(newClient, client);
+    strcpy(newTopic, topic);
+    strcpy(newDate, date);
+
+    if (strstr(editChoice, "1")) {
+        printf("Enter new Consultant Name: ");
+        fgets(newConsultant, sizeof(newConsultant), stdin);
+        newConsultant[strcspn(newConsultant, "\n")] = 0;
+    }
+    if (strstr(editChoice, "2")) {
+        printf("Enter new Client Name: ");
+        fgets(newClient, sizeof(newClient), stdin);
+        newClient[strcspn(newClient, "\n")] = 0;
+    }
+    if (strstr(editChoice, "3")) {
+        printf("Enter new Topic: ");
+        fgets(newTopic, sizeof(newTopic), stdin);
+        newTopic[strcspn(newTopic, "\n")] = 0;
+    }
+    if (strstr(editChoice, "4")) {
+        printf("Enter new Date: ");
+        fgets(newDate, sizeof(newDate), stdin);
+        newDate[strcspn(newDate, "\n")] = 0;
+    }
+
+    printf("\nข้อมูลหลังแก้:\n");
+    printf("Consultant: %s\nClient: %s\nTopic: %s\nDate: %s\n",
+           newConsultant, newClient, newTopic, newDate);
+
+    printf("\nยืนยันการแก้ไขข้อมูล (y to confirm): ");
+    char confirm;
+    scanf(" %c", &confirm);
+    getchar();
+
+    if (confirm != 'y' && confirm != 'Y') {
+        printf("Cancel edit\n");
+        getchar();
+        return;
+    }
+
+    snprintf(allLines[index], sizeof(allLines[index]), 
+             "\"%s\",\"%s\",\"%s\",\"%s\"\n", 
+             newConsultant, newClient, newTopic, newDate);
+
+    fp = fopen("consultations.csv", "w");
+    if (fp == NULL) {
+        printf("Error editting file.\n");
+        return;
+    }
+
+    for (int i = 0; i < total; i++)
+        fputs(allLines[i], fp);
+    fclose(fp);
+
+    printf("\nRecord #%d successfully updated!\n", choice);}
+
+void deleteConsult() {
+    FILE *fp = fopen("consultations.csv", "r");
+    if (fp == NULL) {
+        printf("No consultations found (consultations.csv not created yet).\n");
+        return;
+    }
+
+    char keyword[100];
+    printf("Enter keyword to search(or 0 to exit): ");
+    fgets(keyword, sizeof(keyword), stdin);
+    keyword[strcspn(keyword, "\n")] = 0;
+
+    if (strcmp(keyword, "0") == 0) {
+        printf("Exiting.\n");
+        fclose(fp);
+        return;
+    }
+
+    if (strlen(keyword) == 0) {
+        printf("Keyword cannot be empty.\n");
+        fclose(fp);
+        return;
+    }
+
+    toUpperCase(keyword);
+
+    char line[512];
+    int found = 0, total = 0;
+    char records[500][512]; 
+    char matches[100][512];
+    int matchIndexes[100]; 
+
+    while (fgets(line, sizeof(line), fp)) {
+        strcpy(records[total], line);
+        total++;
+    }
+    fclose(fp);
+
+    printf("\n====================== MATCHING RECORDS ======================\n");
+    printf("| %-4s | %-15s | %-15s | %-15s | %-10s |\n", "No.", "Consultant", "Client", "Topic", "Date");
+    printf("--------------------------------------------------------------------------\n");
+
+    for (int i = 0; i < total; i++) {
+        char consultant[100], client[100], topic[100], date[50];
+        if (sscanf(records[i], "\"%99[^\"]\",\"%99[^\"]\",\"%99[^\"]\",\"%49[^\"]\"",
+                   consultant, client, topic, date) == 4) {
+
+            char tempConsult[100], tempClient[100], tempTopic[100], tempDate[50];
+            strcpy(tempConsult, consultant);
+            strcpy(tempClient, client);
+            strcpy(tempTopic, topic);
+            strcpy(tempDate, date);
+
+            toUpperCase(tempConsult);
+            toUpperCase(tempClient);
+            toUpperCase(tempTopic);
+            toUpperCase(tempDate);
+
+            if (strstr(tempConsult, keyword) || strstr(tempClient, keyword) ||
+                strstr(tempTopic, keyword) || strstr(tempDate, keyword)) {
+                printf("| %-4d | %-15s | %-15s | %-15s | %-10s |\n",
+                       found + 1, consultant, client, topic, date);
+                strcpy(matches[found], records[i]);
+                matchIndexes[found] = i;
+                found++;
+            }
+        }
+    }
+
+    if (!found) {
+        printf("No matching records found.\n");
+        return;
+    }
+
+    int choice;
+    printf("\nEnter the record to delete (0 to cancel): ");
+    scanf("%d", &choice);
+    getchar(); 
+
+    if (choice == 0) {
+        printf("Cancel delete\n");
+        return;
+    }
+
+    if (choice < 1 || choice > found) {
+        printf("Invalid record number.\n");
+        return;
+    }
+
+    printf("\nAre you sure you want to delete this record? (y to confirm): ");
+    char confirm;
+    scanf(" %c", &confirm);
+    getchar();
+
+    if (confirm != 'y' && confirm != 'Y') {
+        printf("Cancel delete\n");
+        getchar();
+        return;
+    }
+
+    int delIndex = matchIndexes[choice - 1];
+
+    fp = fopen("consultations.csv", "w");
+    if (fp == NULL) {
+        printf("Error opening file for writing.\n");
+        return;
+    }
+
+    for (int i = 0; i < total; i++) {
+        if (i != delIndex)
+            fputs(records[i], fp);
+    }
+    fclose(fp);
+
+    printf("Record deleted.\n");
+}
 
 void showList() {
     FILE *fp = fopen("consultations.csv", "r");
