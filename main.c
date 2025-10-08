@@ -13,7 +13,7 @@ void getDate(char *date) {
     int num;
     char c;
 
-    printf("Enter Date of Consultation (dd/mm/yyyy)(0 to exit): ");
+    printf("กรอกวันที่ (dd/mm/yyyy): ");
 
     while (i < 10) {
         c = getch();
@@ -24,7 +24,7 @@ void getDate(char *date) {
             putchar(c);
             i++;
 
-            // Insert /
+            // ใส่ /
             if (i == 2 || i == 5) {
                 date[i] = '/';
                 putchar('/');
@@ -43,7 +43,7 @@ void getDate(char *date) {
     int day = atoi(date);
     int month = atoi(date + 3);
     if (day < 1 || day > 31 || month < 1 || month > 12) {
-        printf("\nInvalid date. Day must be 01-31, Month 01-12.\n");
+        printf("\nกรอกวันไม่ถูกต้อง. วันต้องอยู๋ในระยะ 01-32, เดือน 01-12.\n");
         getDate(date); 
     } else {
         printf("\n");
@@ -52,37 +52,46 @@ void getDate(char *date) {
 int main() {
     int select;
 
-    printf("Feature:\n");
-    printf("1 - Add New Consult\n");
-    printf("2 - Search Consult\n");
-    printf("3 - Update Consult\n");
-    printf("4 - Delete Consult\n");
-    printf("5 - Show All Consultations\n");
+    while (1) {
+        printf("\n==================== MAIN MENU ====================\n");
+        printf("1 - เพิ่มข้อมูลการให้คำปรึกษา\n");
+        printf("2 - ค้นหาข้อมลการให้คำปรึกษา\n");
+        printf("3 - อัพเดทข้อมูลการให้คำปรึกษา\n");
+        printf("4 - ลบข้อมูลการให้คำปรึกษา\n");
+        printf("5 - แสดงข้อมูลการปรึกษาทั้งหมด\n");
+        printf("0 - Exit\n");
+        printf("===================================================\n");
 
-    printf("Enter your choice (1-5): ");
-    scanf("%d", &select);
-    while(getchar() != '\n');
+        printf("โปรดเลือกตัวเลือก (0-5): ");
+        scanf("%d", &select);
+        while(getchar() != '\n');
 
-    switch(select) {
-        case 1:
-            addNewConsult();
-            break;
-        case 2:
-            searchConsult();
-            break;
-        case 3:
-            updateConsult();
-            break;
-        case 4:
-            deleteConsult();
-            break;
-        case 5:
-            showList();
-            break;
-        default:
-            printf("Invalid.\n");
-	}
+        switch(select) {
+            case 1:
+                addNewConsult();
+                break;
+            case 2:
+                searchConsult();
+                break;
+            case 3:
+                updateConsult();
+                break;
+            case 4:
+                deleteConsult();
+                break;
+            case 5:
+                showList();
+                break;
+            case 0:
+                printf("Exiting.\n");
+                return 0;
+            default:
+                printf("กรุณาเลือกระหว่าง 0-5.\n");
+        }
 
+        printf("\nEnter เพื่อกลับไปที่เมนู");
+        getchar();
+    }
     return 0;
 }
 void addNewConsult() {
@@ -91,23 +100,54 @@ void addNewConsult() {
     char cTopic[100];
     char cDate[50];
 
-    printf("Enter Consultant Name(0 to exit): ");
-    fgets(consultantName, sizeof(consultantName), stdin);
-    if (consultantName[0] == '0' && consultantName[1] == '\n') {
-        printf("Exiting.\n");
-        return;}
+    while (1) {
+        printf("ชื่อผู้ให้คำปรึกษา (0 to exit): ");
+        fgets(consultantName, sizeof(consultantName), stdin);
+        consultantName[strcspn(consultantName, "\n")] = 0;
 
-    printf("Enter Client Name(0 to exit): ");
-    fgets(clientName, sizeof(clientName), stdin);
-    if (clientName[0] == '0' && clientName[1] == '\n') {
-        printf("Exiting.\n");
-        return;}
+        if (strcmp(consultantName, "0") == 0) {
+            printf("Exiting.\n");
+            return;
+        }
+        if (strlen(consultantName) == 0) {
+            printf("ไม่สามารถว่างได้\n");
+            continue;
+        }
+        break;
+    }
 
-    printf("Enter consultation Topic(0 to exit): ");
-    fgets(cTopic, sizeof(cTopic), stdin);
-    if (cTopic[0] == '0' && cTopic[1] == '\n') {
-        printf("Exiting.\n");
-        return;}
+    while (1) {
+        printf("ชื่อผู้รับคำปรึกษา (0 to exit): ");
+        fgets(clientName, sizeof(clientName), stdin);
+        clientName[strcspn(clientName, "\n")] = 0;
+
+        if (strcmp(clientName, "0") == 0) {
+            printf("Exiting.\n");
+            return;
+        }
+        if (strlen(clientName) == 0) {
+            printf("ไม่สามารถว่างได้\n");
+            continue;
+        }
+        break;
+    }
+
+    while (1) {
+        printf("หัวข้อคำปรึกษา (0 to exit): ");
+        fgets(cTopic, sizeof(cTopic), stdin);
+        cTopic[strcspn(cTopic, "\n")] = 0;
+
+        if (strcmp(cTopic, "0") == 0) {
+            printf("Exiting.\n");
+            return;
+        }
+        if (strlen(cTopic) == 0) {
+            printf("ไม่สามารถว่างได้\n");
+            continue;
+        }
+        break;
+    }
+
 
     getDate(cDate);
     if (strcmp(cDate, "0") == 0) {
@@ -119,11 +159,11 @@ void addNewConsult() {
     cTopic[strcspn(cTopic, "\n")] = 0;
     cDate[strcspn(cDate, "\n")] = 0;
 
-    printf("\nNew consultation added.\n");
-    printf("Consultant: %s\n", consultantName);
-    printf("Client: %s\n", clientName);
-    printf("Topic: %s\n", cTopic);
-    printf("Date: %s\n", cDate);
+    printf("\nเพิ่มรายการ\n");
+    printf("ชื่อผู้ให้คำปรึกษา: %s\n", consultantName);
+    printf("ชื่อผู้รับคำปรึกษา: %s\n", clientName);
+    printf("หัวข้อคำปรึกษา: %s\n", cTopic);
+    printf("วันที่: %s\n", cDate);
 
     FILE *fp = fopen("consultations.csv", "a");
     if (fp == NULL) {
@@ -136,7 +176,7 @@ void addNewConsult() {
 
     fclose(fp);
 
-    printf("\nNew consultation added successfully and saved to consultations.csv.\n");
+    printf("\nเบันทึกข้อมูลสำเร็จและเก็บไว้ที่ consultations.csv.\n");
 }
 
 void toUpperCase(char *str) {
@@ -149,23 +189,39 @@ void toUpperCase(char *str) {
 void searchConsult() {
     FILE *fp = fopen("consultations.csv", "r");
     if (fp == NULL) {
-        printf("No consultations found (consultations.csv not created yet).\n");
+        printf("ไม่พบไฟล์ (consultations.csv ยังไม่ถูกสร้าง).\n");
         return;
     }
 
+    int choice;
     char keyword[100];
-    printf("Enter keyword to search (or 0 to exit): ");
-    fgets(keyword, sizeof(keyword), stdin);
-    keyword[strcspn(keyword, "\n")] = 0;
 
-    if (strcmp(keyword, "0") == 0) {
+    printf("ค้นหาด้วย:\n");
+    printf("1. ชื่อผู้ให้คำปรึกษา\n");
+    printf("2. หัวข้อคำปรึกษา\n");
+    printf("0. Exit\n");
+    printf("กรอกตัวเลือก: ");
+    scanf("%d", &choice);
+    getchar();
+
+    if (choice == 0) {
         printf("Exiting.\n");
         fclose(fp);
         return;
     }
 
+    if (choice != 1 && choice != 2) {
+        printf("ตัวเลือกไม่ถูกตัอง.\n");
+        fclose(fp);
+        return;
+    }
+
+    printf("ใส่คำค้นหา: ");
+    fgets(keyword, sizeof(keyword), stdin);
+    keyword[strcspn(keyword, "\n")] = 0; // remove newline
+
     if (strlen(keyword) == 0) {
-        printf("Keyword cant be empty.\n");
+        printf("คำค้นหาไม่สามารถว่างได้\n");
         fclose(fp);
         return;
     }
@@ -176,7 +232,8 @@ void searchConsult() {
     int count = 0, found = 0;
 
     printf("\n====================== SEARCH RESULTS ======================\n");
-    printf("| %-4s | %-15s | %-15s | %-15s | %-10s |\n", "No.", "Consultant", "Client", "Topic", "Date");
+    printf("| %-4s | %-15s | %-15s | %-15s | %-10s |\n",
+           "No.", "Consultant", "Client", "Topic", "Date");
     printf("--------------------------------------------------------------------------\n");
 
     while (fgets(line, sizeof(line), fp)) {
@@ -185,20 +242,18 @@ void searchConsult() {
         if (sscanf(line, "\"%99[^\"]\",\"%99[^\"]\",\"%99[^\"]\",\"%49[^\"]\"",
                    consultant, client, topic, date) == 4) {
 
-            char tempConsult[100], tempClient[100], tempTopic[100], tempDate[50];
+            char tempConsult[100], tempTopic[100];
             strcpy(tempConsult, consultant);
-            strcpy(tempClient, client);
             strcpy(tempTopic, topic);
-            strcpy(tempDate, date);
 
             toUpperCase(tempConsult);
-            toUpperCase(tempClient);
             toUpperCase(tempTopic);
-            toUpperCase(tempDate);
 
-            if (strstr(tempConsult, keyword) || strstr(tempClient, keyword) ||
-                strstr(tempTopic, keyword) || strstr(tempDate, keyword)) {
+            int match = 0;
+            if (choice == 1 && strstr(tempConsult, keyword)) match = 1;
+            if (choice == 2 && strstr(tempTopic, keyword)) match = 1;
 
+            if (match) {
                 printf("| %-4d | %-15s | %-15s | %-15s | %-10s |\n",
                        ++count, consultant, client, topic, date);
                 found = 1;
@@ -206,9 +261,8 @@ void searchConsult() {
         }
     }
 
-    if (!found) {
-        printf("| %-68s |\n", "No match found.");
-    }
+    if (!found)
+        printf("| %-68s |\n", "ไม่พบที่ค้นหา");
 
     printf("==========================================================================\n");
     fclose(fp);
@@ -217,12 +271,12 @@ void searchConsult() {
 void updateConsult() {
     FILE *fp = fopen("consultations.csv", "r");
     if (fp == NULL) {
-        printf("No consultations found (consultations.csv not created yet).\n");
+        printf("ไม่พบไฟล์ (consultations.csv ยังไม่ถูกสร้าง).\n");
         return;
     }
 
     char keyword[100];
-    printf("Enter keyword to search (or 0 to exit): ");
+    printf("ใส่คำค้นหา (0 to exit): ");
     fgets(keyword, sizeof(keyword), stdin);
     keyword[strcspn(keyword, "\n")] = 0;
 
@@ -233,7 +287,7 @@ void updateConsult() {
     }
 
     if (strlen(keyword) == 0) {
-        printf("Keyword cant be empty.\n");
+        printf("คำค้นหาไม่สามารถว่างได้\n");
         fclose(fp);
         return;
     }
@@ -283,7 +337,7 @@ void updateConsult() {
     }
 
     if (count == 0) {
-        printf("| %-68s |\n", "No match found.");
+        printf("| %-68s |\n", "ไม่พบที่ค้นหา");
         printf("==========================================================================\n");
         return;
     }
@@ -291,7 +345,7 @@ void updateConsult() {
     printf("==========================================================================\n");
 
     int choice;
-    printf("\nEnter the record you want to edit (0 to cancel): ");
+    printf("\nใส่เลขของข้อมูลที่ต้องการแก้ไข (0 to cancel): ");
     scanf("%d", &choice);
     while (getchar() != '\n');
 
@@ -301,7 +355,7 @@ void updateConsult() {
     }
 
     if (choice < 1 || choice > count) {
-        printf("Invalid record.\n");
+        printf("ตัวเลือกไม่ถูกต้อง\n");
         return;
     }
 
@@ -310,14 +364,14 @@ void updateConsult() {
            consultant, client, topic, date);
 
     printf("\nEditing record #%d:\n", choice);
-    printf("Consultant: %s\nClient: %s\nTopic: %s\nDate: %s\n", consultant, client, topic, date);
+    printf("ชื่อผู้ให้คำปรึกษา: %s\nชื่อผู้รับคำปรึกษา: %s\nหัวข้อคำปรึกษา: %s\nวันที่: %s\n", consultant, client, topic, date);
 
     printf("\nต้องการแก้ส่วนไหนบ้าง\n");
-    printf("1 - Consultant Name\n");
-    printf("2 - Client Name\n");
-    printf("3 - Topic\n");
-    printf("4 - Date\n");
-    printf("ใส่เลขของส่วนที่ต้องการแก้ (เช่น 1 3 4) or 0 to cancel: ");
+    printf("1 - ชื่อผู้ให้คำปรึกษา\n");
+    printf("2 - ชื่อผู้รับคำปรึกษา\n");
+    printf("3 - หัวข้อคำปรึกษา\n");
+    printf("4 - วันที่\n");
+    printf("ใส่เลขของส่วนที่ต้องการแก้ (เช่น 1 3 4) 0 to cancel: ");
 
     char editChoice[50];
     fgets(editChoice, sizeof(editChoice), stdin);
@@ -335,31 +389,31 @@ void updateConsult() {
     strcpy(newDate, date);
 
     if (strstr(editChoice, "1")) {
-        printf("Enter new Consultant Name: ");
+        printf("ชื่อผู้ให้คำปรึกษาใหม่: ");
         fgets(newConsultant, sizeof(newConsultant), stdin);
         newConsultant[strcspn(newConsultant, "\n")] = 0;
     }
     if (strstr(editChoice, "2")) {
-        printf("Enter new Client Name: ");
+        printf("ชื่อผู้รับคำปรึกษาใหม่: ");
         fgets(newClient, sizeof(newClient), stdin);
         newClient[strcspn(newClient, "\n")] = 0;
     }
     if (strstr(editChoice, "3")) {
-        printf("Enter new Topic: ");
+        printf("หัวข้อคำปรึกษาใหม่: ");
         fgets(newTopic, sizeof(newTopic), stdin);
         newTopic[strcspn(newTopic, "\n")] = 0;
     }
     if (strstr(editChoice, "4")) {
-        printf("Enter new Date: ");
+        printf("วันที่ใหม่: ");
         fgets(newDate, sizeof(newDate), stdin);
         newDate[strcspn(newDate, "\n")] = 0;
     }
 
-    printf("\nข้อมูลหลังแก้:\n");
-    printf("Consultant: %s\nClient: %s\nTopic: %s\nDate: %s\n",
+    printf("\nข้อมูลหลังแก้ไข:\n");
+    printf("ชื่อผู้ให้คำปรึกษา: %s\nชื่อผู้รับคำปรึกษา: %s\nหัวข้อคำปรึกษา: %s\nวันที่: %s\n",
            newConsultant, newClient, newTopic, newDate);
 
-    printf("\nยืนยันการแก้ไขข้อมูล (y to confirm): ");
+    printf("\nยืนยันการแก้ไขข้อมูล (y เพื่อยืนยัน): ");
     char confirm;
     scanf(" %c", &confirm);
     getchar();
@@ -376,7 +430,7 @@ void updateConsult() {
 
     fp = fopen("consultations.csv", "w");
     if (fp == NULL) {
-        printf("Error editting file.\n");
+        printf("ไม่สามารถแก้ไฟล์ได้\n");
         return;
     }
 
@@ -384,17 +438,17 @@ void updateConsult() {
         fputs(allLines[i], fp);
     fclose(fp);
 
-    printf("\nRecord #%d successfully updated!\n", choice);}
+    printf("\nRecord #%d แก้ไขสำเร็จ\n", choice);}
 
 void deleteConsult() {
     FILE *fp = fopen("consultations.csv", "r");
     if (fp == NULL) {
-        printf("No consultations found (consultations.csv not created yet).\n");
+        printf("ไม่พบไฟล์ (consultations.csv ยังไม่ถูกสร้าง).\n");
         return;
     }
 
     char keyword[100];
-    printf("Enter keyword to search(or 0 to exit): ");
+    printf("ใส่คำค้นหา(0 to exit): ");
     fgets(keyword, sizeof(keyword), stdin);
     keyword[strcspn(keyword, "\n")] = 0;
 
@@ -405,7 +459,7 @@ void deleteConsult() {
     }
 
     if (strlen(keyword) == 0) {
-        printf("Keyword cannot be empty.\n");
+        printf("คำค้นหาไม่สามรถว่างได้\n");
         fclose(fp);
         return;
     }
@@ -456,12 +510,12 @@ void deleteConsult() {
     }
 
     if (!found) {
-        printf("No matching records found.\n");
+        printf("ไม่พบที่ค้นหา\n");
         return;
     }
 
     int choice;
-    printf("\nEnter the record to delete (0 to cancel): ");
+    printf("\nใส่เลขของข้อมูลที่ต้องการลบ (0 to cancel): ");
     scanf("%d", &choice);
     getchar(); 
 
@@ -471,11 +525,11 @@ void deleteConsult() {
     }
 
     if (choice < 1 || choice > found) {
-        printf("Invalid record number.\n");
+        printf("ตัวเลือกไม่ถูกต้อง\n");
         return;
     }
 
-    printf("\nAre you sure you want to delete this record? (y to confirm): ");
+    printf("\nคุณแน่ใจที่จะลบข้อมูลนี้ (y เพื่อยืนยัน): ");
     char confirm;
     scanf(" %c", &confirm);
     getchar();
@@ -490,7 +544,7 @@ void deleteConsult() {
 
     fp = fopen("consultations.csv", "w");
     if (fp == NULL) {
-        printf("Error opening file for writing.\n");
+        printf("ไม่สามารถเปิดไฟล์\n");
         return;
     }
 
@@ -500,13 +554,13 @@ void deleteConsult() {
     }
     fclose(fp);
 
-    printf("Record deleted.\n");
+    printf("ลบข้อมูลสำเร็จ\n");
 }
 
 void showList() {
     FILE *fp = fopen("consultations.csv", "r");
     if (fp == NULL) {
-        printf("No consultations found (consultations.csv not created yet).\n");
+        printf("ไม่พบไฟล์ (consultations.csv ยังไม่ถูกสร้าง).\n");
         return;
     }
 
@@ -527,7 +581,7 @@ void showList() {
     }
 
     if (count == 0) {
-        printf("| %-68s |\n", "No consultations recorded yet.");
+        printf("| %-68s |\n", "ไม่พบข้อมูล");
     }
 
     printf("==========================================================================\n");
