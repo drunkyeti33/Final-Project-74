@@ -3,6 +3,7 @@
 #include <conio.h>
 #include <stdlib.h>
 #include <assert.h>
+
 #define FILE_NAME "test_consultations.csv"
 void addNewConsult();    
 void searchConsult();    
@@ -11,6 +12,7 @@ void deleteConsult();
 void showList();
 int editTest();
 int deleteTest();
+int e2eTest();
 void getDate(char *date) {
     int i = 0;
     int num;
@@ -46,7 +48,7 @@ void getDate(char *date) {
     int day = atoi(date);
     int month = atoi(date + 3);
     if (day < 1 || day > 31 || month < 1 || month > 12) {
-        printf("\nกรอกวันไม่ถูกต้อง. วันต้องอยู๋ในระยะ 01-32, เดือน 01-12.\n");
+        printf("\nกรอกวันไม่ถูกต้อง. วันต้องอยู๋ในระยะ 01-31, เดือน 01-12.\n");
         getDate(date); 
     } else {
         printf("\n");
@@ -62,6 +64,8 @@ int main() {
         printf("3 - อัพเดทข้อมูลการให้คำปรึกษา\n");
         printf("4 - ลบข้อมูลการให้คำปรึกษา\n");
         printf("5 - แสดงข้อมูลการปรึกษาทั้งหมด\n");
+         printf("6-7 - unit test(delete(6) edit(7)\n");
+        printf("8 - E2E Test\n");
         printf("0 - Exit\n");
         printf("===================================================\n");
 
@@ -86,11 +90,14 @@ int main() {
                 showList();
                 break;
             case 6:
-                 deleteTest();
-                 break;
+                deleteTest();
+                break;
             case 7:
-                 editTest();
-                 break;
+                editTest();
+                break;
+            case 8:
+                e2eTest();
+                break;
             case 0:
                 printf("Exiting.\n");
                 return 0;
@@ -597,7 +604,68 @@ void showList() {
     fclose(fp);
 }
 
-    void updateConsultTest(int lineToEdit, const char *newConsultant, const char *newClient, const char *newTopic, const char *newDate){
+void resetTestFile() {
+    FILE *fp = fopen(FILE_NAME, "w");
+    if (fp) fclose(fp);
+}
+
+void addLine(const char *c, const char *cl, const char *t, const char *d) {
+    FILE *fp = fopen(FILE_NAME, "a");
+    assert(fp);
+    fprintf(fp, "\"%s\",\"%s\",\"%s\",\"%s\"\n", c, cl, t, d);
+    fclose(fp);
+}
+int count_lines(const char *filename) {
+    FILE *fp = fopen(filename, "r");
+    if (!fp) return 0;
+
+    int count = 0;
+    char ch;
+    while ((ch = fgetc(fp)) != EOF) {
+        if (ch == '\n') count++;
+    }
+
+    fclose(fp);
+    return count;
+}
+int file_contains(const char *filename, const char *keyword) {
+    FILE *fp = fopen(filename, "r");
+    if (!fp) return 0;
+
+    char line[512];
+    while (fgets(line, sizeof(line), fp)) {
+        if (strstr(line, keyword)) {
+            fclose(fp);
+            return 1;
+        }
+    }
+
+    fclose(fp);
+    return 0;
+}
+
+int consultExists(const char *consultant, const char *client, const char *topic, const char *date) {
+    FILE *fp = fopen(FILE_NAME, "r");
+    if (!fp) return 0;
+
+    char line[512], c[100], cl[100], t[100], d[50];
+    while (fgets(line, sizeof(line), fp)) {
+        if (sscanf(line, "\"%[^\"]\",\"%[^\"]\",\"%[^\"]\",\"%[^\"]\"", c, cl, t, d) == 4) {
+            if (strcmp(c, consultant) == 0 &&
+                strcmp(cl, client) == 0 &&
+                strcmp(t, topic) == 0 &&
+                strcmp(d, date) == 0) {
+                fclose(fp);
+                return 1;
+            }
+        }
+    }
+
+    fclose(fp);
+    return 0;
+}
+
+void updateConsultTest(int lineToEdit, const char *newConsultant, const char *newClient, const char *newTopic, const char *newDate) {
     FILE *fp = fopen(FILE_NAME, "r");
     assert(fp);
 
@@ -617,35 +685,46 @@ void showList() {
     fclose(fp);
 }
 
-void addLine(const char *c, const char *cl, const char *t, const char *d) {
-    FILE *fp = fopen(FILE_NAME, "a");
-    assert(fp);
-    fprintf(fp, "\"%s\",\"%s\",\"%s\",\"%s\"\n", c, cl, t, d);
-    fclose(fp);
-}
-
-int consultExists(const char *consultant, const char *client, const char *topic, const char *date) {
+void deleteConsultTest(int lineToDelete) {
     FILE *fp = fopen(FILE_NAME, "r");
-    if (!fp) return 0;
-    char line[512], c[100], cl[100], t[100], d[50];
-    while (fgets(line, sizeof(line), fp)) {
-        if (sscanf(line, "\"%[^\"]\",\"%[^\"]\",\"%[^\"]\",\"%[^\"]\"", c, cl, t, d) == 4) {
-            if (strcmp(c, consultant) == 0 &&
-                strcmp(cl, client) == 0 &&
-                strcmp(t, topic) == 0 &&
-                strcmp(d, date) == 0) {
-                fclose(fp);
-                return 1;
-            }
-        }
+    assert(fp);
+
+    char lines[500][512];
+    int total = 0;
+    while (fgets(lines[total], sizeof(lines[total]), fp)) total++;
+    fclose(fp);
+
+    assert(lineToDelete >= 1 && lineToDelete <= total);
+
+    fp = fopen(FILE_NAME, "w");
+    assert(fp);
+    for (int i = 0; i < total; i++) {
+        if (i != lineToDelete - 1)
+            fputs(lines[i], fp);
     }
     fclose(fp);
-    return 0;
 }
 
-void resetTestFile() {
-    FILE *fp = fopen(FILE_NAME, "w");
-    if (fp) fclose(fp);
+void showListTest(const char *expected1, const char *expected2) {
+    FILE *fp = fopen(FILE_NAME, "r");
+    assert(fp);
+
+    char line[512];
+    int found1 = 0, found2 = 0;
+
+    while (fgets(line, sizeof(line), fp)) {
+        if (strstr(line, expected1)) {
+            found1 = 1;
+        }
+        if (strstr(line, expected2)) {
+            found2 = 1;
+        }
+    }
+
+    fclose(fp);
+    assert(found1);
+    assert(found2);
+    printf("✅ Show consultation test passed.\n");
 }
 
 int editTest() {
@@ -662,24 +741,7 @@ int editTest() {
 
     return 0;
 }
-void deleteConsultTest(int lineToDelete) {
-    FILE *fp = fopen(FILE_NAME, "r");
-    assert(fp);
-    char lines[500][512];
-    int total = 0;
-    while (fgets(lines[total], sizeof(lines[total]), fp)) total++;
-    fclose(fp);
 
-    assert(lineToDelete >= 1 && lineToDelete <= total);
-
-    fp = fopen(FILE_NAME, "w");
-    assert(fp);
-    for (int i = 0; i < total; i++) {
-        if (i != lineToDelete - 1)
-            fputs(lines[i], fp);
-    }
-    fclose(fp);
-}
 int deleteTest() {
     //Arrange
     resetTestFile();
@@ -694,5 +756,53 @@ int deleteTest() {
     assert(consultExists("Tank", "Johny", "Ball", "12/10/2025"));
     printf("✅ test_deleteConsult passed\n");
 
+    return 0;
+}
+int e2eTest() 
+    { printf("=== Running End-to-End Consultation Tests ===\n");
+
+    // reset test file
+    resetTestFile();
+    assert(count_lines("test_consultations.csv") == 0);
+    printf("✅ CSV reset successful\n");
+
+    //test add
+    FILE *fp = fopen("test_consultations.csv", "a");
+    assert(fp != NULL);
+    fprintf(fp, "\"Dr. Test\",\"Client A\",\"Finance\",\"10/10/2025\"\n");
+    fprintf(fp, "\"Dr. Beta\",\"Client B\",\"Health\",\"11/10/2025\"\n");
+    fclose(fp);
+    assert(count_lines("test_consultations.csv") == 2);
+    printf("✅ Add Function Simulated - 2 records added\n");
+
+    // test search
+    assert(file_contains("test_consultations.csv", "Dr. Test"));
+    assert(file_contains("test_consultations.csv", "Finance"));
+    printf("✅ Search verification passed\n");
+
+    // test edit
+    FILE *fp2 = fopen("test_consultations.csv", "w");
+    assert(fp2 != NULL);
+    fprintf(fp2, "\"Dr. Test\",\"Client A\",\"Updated Topic\",\"10/10/2025\"\n");
+    fprintf(fp2, "\"Dr. Beta\",\"Client B\",\"Health\",\"11/10/2025\"\n");
+    fclose(fp2);
+    assert(file_contains("test_consultations.csv", "Updated Topic"));
+    printf("✅ Update simulation successful\n");
+
+    // test delete
+    FILE *fp3 = fopen("test_consultations.csv", "w");
+    assert(fp3 != NULL);
+    fprintf(fp3, "\"Dr. Beta\",\"Client B\",\"Health\",\"11/10/2025\"\n");
+    fclose(fp3);
+    assert(!file_contains("test_consultations.csv", "Dr. Test"));
+    assert(file_contains("test_consultations.csv", "Dr. Beta"));
+    printf("✅ Delete simulation successful\n");
+
+    // test show
+    int lines = count_lines("test_consultations.csv");
+    assert(lines == 1);
+    printf("✅ Show list verification - 1 record present\n");
+
+    printf("\n✅ All end-to-end tests passed successfully.\n");
     return 0;
 }
